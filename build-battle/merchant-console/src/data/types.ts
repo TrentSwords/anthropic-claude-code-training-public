@@ -71,6 +71,48 @@ export interface Payout {
   paymentIds: string[]
 }
 
+export type CardStatus = "active" | "frozen" | "cancelled"
+
+export type CardCategory =
+  | "software"
+  | "advertising"
+  | "travel"
+  | "office_supplies"
+  | "professional_services"
+
+export interface Card {
+  id: string
+  nickname: string
+  merchantId: string
+  /** Last four digits of the generated number. The full number is never stored. */
+  last4: string
+  /** Opaque reference to the generated number, as an issuer would return it. */
+  numberRef: string
+  /** Integer minor units. */
+  spendLimit: number
+  /** Integer minor units, in the card's currency. */
+  spent: number
+  currency: Currency
+  /** Merchant category lock. Null means any category is allowed. */
+  category: CardCategory | null
+  status: CardStatus
+  /** ISO 8601, always UTC. */
+  createdAt: string
+}
+
+/** A card as it leaves the server: no number reference, no full number. */
+export type PublicCard = Omit<Card, "numberRef">
+
+export type CardEventType = "issued" | "frozen" | "unfrozen" | "cancelled"
+
+export interface CardEvent {
+  id: string
+  cardId: string
+  type: CardEventType
+  /** ISO 8601, always UTC. */
+  at: string
+}
+
 export interface PaymentFilters {
   status?: PaymentStatus | "all"
   merchantId?: string
